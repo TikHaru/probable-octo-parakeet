@@ -1,0 +1,751 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ユルディス ToDoカレンダー</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: "Yu Gothic", "Meiryo", sans-serif;
+  color: #182235;
+
+  /* ユルディスの画像を右側に表示 */
+  background-color: #07111e;
+  background-image:
+    linear-gradient(rgba(5,12,25,.05), rgba(5,12,25,.10)),
+    url("image(2).webp");
+  background-position: right center;
+  background-size: auto 100vh;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.app {
+  width: min(440px, 40vw);
+  min-width: 350px;
+  margin-left: 1%;
+  padding: 22px;
+  background: rgba(255,255,255,.96);
+  border: 1px solid #d8e4f4;
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(0,0,0,.2);
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 25px;
+  color: #172b4d;
+}
+
+.subtitle {
+  margin: 0 0 18px;
+  color: #66758b;
+  font-size: 13px;
+}
+
+.bonus {
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg,#eef5ff,#f7f1ff);
+  border: 1px solid #dce6fa;
+}
+
+.bonus-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.points {
+  font-size: 22px;
+  font-weight: 800;
+  color: #284e9b;
+}
+
+.bonus small {
+  display: block;
+  margin-top: 5px;
+  color: #62718a;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 13px;
+  cursor: pointer;
+  font-weight: 700;
+  background: #315da8;
+  color: white;
+}
+
+button:hover {
+  filter: brightness(.94);
+}
+
+button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+
+.calendar-head strong {
+  font-size: 19px;
+}
+
+.arrow {
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  font-size: 19px;
+}
+
+.weekdays,
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7,1fr);
+  gap: 5px;
+}
+
+.weekdays div {
+  text-align: center;
+  padding: 7px 0;
+  color: #65738a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.day {
+  min-height: 45px;
+  padding: 6px 2px;
+  border-radius: 9px;
+  background: #f2f5fa;
+  color: #26364e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.day:hover {
+  background: #e5edfb;
+}
+
+.day.selected {
+  border-color: #315da8;
+  background: #e7efff;
+  font-weight: 800;
+}
+
+.day.today .day-number {
+  color: #245db4;
+  text-decoration: underline;
+}
+
+.day.empty {
+  visibility: hidden;
+}
+
+.day-count {
+  font-size: 10px;
+  color: #66758b;
+}
+
+.todo-section {
+  margin-top: 20px;
+  border-top: 1px solid #e5eaf2;
+  padding-top: 16px;
+}
+
+.todo-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.todo-title h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+#todoCount {
+  color: #68778d;
+  font-size: 12px;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input[type="text"] {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #cbd5e3;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+input[type="text"]:focus {
+  border-color: #4777c7;
+  box-shadow: 0 0 0 3px #4777c722;
+}
+
+#todoList {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 9px;
+  border-radius: 10px;
+  background: #f6f8fb;
+  margin-bottom: 7px;
+}
+
+.todo-item input {
+  width: 17px;
+  height: 17px;
+  accent-color: #315da8;
+}
+
+.todo-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.todo-item.done .todo-text {
+  color: #98a1ae;
+  text-decoration: line-through;
+}
+
+.delete-btn {
+  background: #e9edf3;
+  color: #596579;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.empty-message {
+  color: #8994a4;
+  font-size: 13px;
+  text-align: center;
+  padding: 18px 5px;
+}
+
+.footer-note {
+  margin-top: 12px;
+  color: #8792a1;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* スマホではカレンダーを中央に配置 */
+@media (max-width:750px) {
+  body {
+    padding: 15px 10px;
+    justify-content: center;
+    background-position: center center;
+    background-size: auto 100vh;
+  }
+
+  .app {
+    width: min(100%,540px);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 16px;
+    background: rgba(255,255,255,.94);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+  <h1>⚽ ユルディス ToDoカレンダー</h1>
+  <p class="subtitle">
+    毎日の予定を整理して、コツコツ達成しよう！
+  </p>
+
+  <!-- ログインボーナス -->
+  <section class="bonus">
+    <div class="bonus-top">
+      <div>
+        <div><strong>🎁 ログインボーナス</strong></div>
+        <div class="points">
+          <span id="points">0</span> pt
+        </div>
+      </div>
+
+      <button id="bonusButton" type="button">
+        今日のボーナスを受け取る
+      </button>
+    </div>
+
+    <small id="bonusMessage">
+      毎日ログインしてポイントをためよう！
+    </small>
+
+    <small id="streakMessage">
+      連続ログイン：0日
+    </small>
+  </section>
+
+  <!-- カレンダー -->
+  <section aria-label="カレンダー">
+
+    <div class="calendar-head">
+      <button class="arrow" id="prevMonth">‹</button>
+
+      <strong id="monthLabel"></strong>
+
+      <button class="arrow" id="nextMonth">›</button>
+    </div>
+
+    <div class="weekdays">
+      <div>日</div>
+      <div>月</div>
+      <div>火</div>
+      <div>水</div>
+      <div>木</div>
+      <div>金</div>
+      <div>土</div>
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+
+  </section>
+
+  <!-- ToDoリスト -->
+  <section class="todo-section">
+
+    <div class="todo-title">
+      <h2 id="selectedDateLabel"></h2>
+      <span id="todoCount"></span>
+    </div>
+
+    <form class="add-row" id="todoForm">
+
+      <input
+        id="todoInput"
+        type="text"
+        placeholder="やることを入力..."
+        maxlength="100"
+        autocomplete="off"
+        required
+      >
+
+      <button type="submit">追加</button>
+
+    </form>
+
+    <ul id="todoList"></ul>
+
+  </section>
+
+  <p class="footer-note">
+    予定とポイントはこのブラウザに保存されます。
+  </p>
+
+</main>
+
+<script>
+
+const STORAGE_KEY = "yildizTodoCalendar_v1";
+const BONUS_KEY = "yildizLoginBonus_v1";
+
+const today = new Date();
+today.setHours(0,0,0,0);
+
+let selectedDate = new Date(today);
+
+let displayedMonth = new Date(
+  today.getFullYear(),
+  today.getMonth(),
+  1
+);
+
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+
+  return `${y}-${m}-${d}`;
+}
+
+function shiftDate(date, amount) {
+  const result = new Date(date);
+  result.setDate(result.getDate() + amount);
+  return result;
+}
+
+function loadTodos() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+let todos = loadTodos();
+
+function saveTodos() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(todos)
+  );
+}
+
+function loadBonus() {
+  try {
+    return JSON.parse(localStorage.getItem(BONUS_KEY)) || {
+      points: 0,
+      lastDate: null,
+      streak: 0
+    };
+  } catch {
+    return {
+      points: 0,
+      lastDate: null,
+      streak: 0
+    };
+  }
+}
+
+let bonus = loadBonus();
+
+/* ボーナス表示 */
+function renderBonus() {
+
+  document.getElementById("points").textContent =
+    bonus.points;
+
+  document.getElementById("streakMessage").textContent =
+    `連続ログイン：${bonus.streak}日`;
+
+  const received = bonus.lastDate === dateKey(today);
+
+  const button = document.getElementById("bonusButton");
+
+  button.disabled = received;
+
+  button.textContent = received
+    ? "今日は受け取り済み ✓"
+    : "今日のボーナスを受け取る";
+
+  document.getElementById("bonusMessage").textContent =
+    received
+      ? "今日のログインボーナス +10 pt を受け取りました！"
+      : "ログインすると +10 pt！7日連続ごとにボーナス +50 pt！";
+}
+
+/* ボーナス受け取り */
+document.getElementById("bonusButton")
+.addEventListener("click", () => {
+
+  if (bonus.lastDate === dateKey(today)) return;
+
+  const yesterday = dateKey(
+    shiftDate(today, -1)
+  );
+
+  bonus.streak =
+    bonus.lastDate === yesterday
+      ? bonus.streak + 1
+      : 1;
+
+  bonus.points += 10;
+
+  if (bonus.streak % 7 === 0) {
+    bonus.points += 50;
+  }
+
+  bonus.lastDate = dateKey(today);
+
+  localStorage.setItem(
+    BONUS_KEY,
+    JSON.stringify(bonus)
+  );
+
+  renderBonus();
+
+});
+
+/* カレンダー表示 */
+function renderCalendar() {
+
+  const year = displayedMonth.getFullYear();
+  const month = displayedMonth.getMonth();
+
+  document.getElementById("monthLabel").textContent =
+    `${year}年 ${month + 1}月`;
+
+  const calendar = document.getElementById("calendar");
+
+  calendar.innerHTML = "";
+
+  const firstDay = new Date(year, month, 1).getDay();
+
+  const daysInMonth =
+    new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+
+    const blank = document.createElement("div");
+
+    blank.className = "day empty";
+
+    calendar.appendChild(blank);
+
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+
+    const date = new Date(year, month, day);
+
+    const key = dateKey(date);
+
+    const list = todos[key] || [];
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "day";
+
+    if (key === dateKey(selectedDate)) {
+      button.classList.add("selected");
+    }
+
+    if (key === dateKey(today)) {
+      button.classList.add("today");
+    }
+
+    const number = document.createElement("span");
+
+    number.className = "day-number";
+    number.textContent = day;
+
+    button.appendChild(number);
+
+    if (list.length) {
+
+      const count = document.createElement("span");
+
+      count.className = "day-count";
+
+      count.textContent =
+        `${list.filter(t => t.done).length}/${list.length}件`;
+
+      button.appendChild(count);
+
+    }
+
+    button.addEventListener("click", () => {
+
+      selectedDate = date;
+
+      renderCalendar();
+      renderTodos();
+
+    });
+
+    calendar.appendChild(button);
+
+  }
+}
+
+/* ToDo表示 */
+function renderTodos() {
+
+  const key = dateKey(selectedDate);
+
+  const list = todos[key] || [];
+
+  document.getElementById("selectedDateLabel").textContent =
+    `${selectedDate.getFullYear()}年${selectedDate.getMonth()+1}月${selectedDate.getDate()}日`;
+
+  const completed = list.filter(t => t.done).length;
+
+  document.getElementById("todoCount").textContent =
+    `${completed} / ${list.length} 完了`;
+
+  const ul = document.getElementById("todoList");
+
+  ul.innerHTML = "";
+
+  if (!list.length) {
+
+    const empty = document.createElement("li");
+
+    empty.className = "empty-message";
+
+    empty.textContent =
+      "この日のToDoはまだありません。";
+
+    ul.appendChild(empty);
+
+    return;
+
+  }
+
+  list.forEach(todo => {
+
+    const li = document.createElement("li");
+
+    li.className =
+      "todo-item" + (todo.done ? " done" : "");
+
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.done;
+
+    checkbox.setAttribute(
+      "aria-label",
+      "完了にする"
+    );
+
+    checkbox.addEventListener("change", () => {
+
+      todo.done = checkbox.checked;
+
+      saveTodos();
+
+      renderCalendar();
+      renderTodos();
+
+    });
+
+    const span = document.createElement("span");
+
+    span.className = "todo-text";
+    span.textContent = todo.text;
+
+    const del = document.createElement("button");
+
+    del.type = "button";
+    del.className = "delete-btn";
+    del.textContent = "削除";
+
+    del.addEventListener("click", () => {
+
+      todos[key] = (todos[key] || [])
+        .filter(t => t.id !== todo.id);
+
+      saveTodos();
+
+      renderCalendar();
+      renderTodos();
+
+    });
+
+    li.append(checkbox, span, del);
+
+    ul.appendChild(li);
+
+  });
+
+}
+
+/* ToDo追加 */
+document.getElementById("todoForm")
+.addEventListener("submit", event => {
+
+  event.preventDefault();
+
+  const input = document.getElementById("todoInput");
+
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  const key = dateKey(selectedDate);
+
+  if (!todos[key]) {
+    todos[key] = [];
+  }
+
+  todos[key].push({
+    id: Date.now() + Math.random(),
+    text: value,
+    done: false
+  });
+
+  saveTodos();
+
+  input.value = "";
+
+  renderCalendar();
+  renderTodos();
+
+});
+
+/* 前の月 */
+document.getElementById("prevMonth")
+.addEventListener("click", () => {
+
+  displayedMonth = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth() - 1,
+    1
+  );
+
+  renderCalendar();
+
+});
+
+/* 次の月 */
+document.getElementById("nextMonth")
+.addEventListener("click", () => {
+
+  displayedMonth = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth() + 1,
+    1
+  );
+
+  renderCalendar();
+
+});
+
+/* 最初の表示 */
+renderBonus();
+renderCalendar();
+renderTodos();
+
+</script>
+
+</body>
+</html>
